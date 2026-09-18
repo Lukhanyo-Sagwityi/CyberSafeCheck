@@ -5,8 +5,62 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.lsagwityi.cybersafecheck.databinding.FragmentChecklistBinding
+import com.lsagwityi.cybersafecheck.databinding.ListItemRiskBinding
 
 class ChecklistFragment: Fragment() {
+ private var binding: FragmentChecklistBinding? = null
+    private val bind get()= checkNotNull(binding)
 
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        binding = FragmentChecklistBinding.inflate(inflater, container,
+            false)
+        return bind.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        bind.riskRecycleView.layoutManager= LinearLayoutManager(requireContext())
+        bind.riskRecycleView.adapter= RiskAdapter(RiskLab.riskItems)
+
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        binding=null
+    }
+    private class RiskHolder(
+        private val binding: ListItemRiskBinding
+    ): RecyclerView.ViewHolder(binding.root){
+        fun bind(riskItem: RiskItem){
+            binding.riskQuestion.text= riskItem.questions
+            binding.riskSwitch.setOnCheckedChangeListener(null)
+            binding.riskSwitch.isChecked=riskItem.isRisk
+            binding.riskSwitch.setOnCheckedChangeListener { _, isChecked -> riskItem.isRisk=
+                isChecked }
+        }
+    }
+    private class RiskAdapter(private val riskItem: List<RiskItem>):
+    RecyclerView.Adapter<RiskHolder>(){
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RiskHolder {
+         val inflater= LayoutInflater.from(parent.context)
+            val binding= ListItemRiskBinding.inflate(inflater, parent, false)
+            return RiskHolder(binding)
+        }
+
+        override fun onBindViewHolder(holder: RiskHolder, position: Int) {
+            val riskItem=riskItem[position]
+            holder.bind(riskItem)
+        }
+
+        override fun getItemCount(): Int {
+           return riskItem.size
+        }
+    }
 }
