@@ -5,18 +5,25 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import com.lsagwityi.cybersafecheck.database.CyberSafeDabase
+import com.lsagwityi.cybersafecheck.database.RiskRepository
 import com.lsagwityi.cybersafecheck.databinding.FragmentRiskDetailBinding
+import kotlinx.coroutines.launch
 
 class RiskDetailFragment: Fragment() {
     private var binding : FragmentRiskDetailBinding? = null
     private val bind get()= checkNotNull(binding)
-
-    private var riskItemIndex: Int = -1
-
+    private lateinit var repository: RiskRepository
+    private var itemId: String?=null
 
     override fun onCreate(savedInstanceState: Bundle?) {
             super.onCreate(savedInstanceState)
-        riskItemIndex=requireArguments().getInt(ARG_RISK_INDEX)
+       itemId=arguments?.getString(ARG_ITEM_ID)
+
+        val database= CyberSafeDabase.getInstance(requireContext())
+        repository= RiskRepository(riskDao = database.riskDao(),
+            assessmentDao = database.assessmentDao())
     }
 
     override fun onCreateView(
@@ -28,24 +35,39 @@ class RiskDetailFragment: Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val riskItem= RiskLab.riskItems[riskItemIndex]
-
-        bind.riskQuestion.text=riskItem.questions
-        bind.riskCategory.text=riskItem.category.name
-        bind.riskExplanation.text=riskItem.explanations
+      loadRiskDetails()
     }
-
+    private fun loadRiskDetails(){
+        val currentItemId =itemId?:return
+        viewLifecycleOwner.lifecycleScope.launch {
+            val riskAnswers= repository.getAll()
+            val riskAnswer = riskAnswers.firstOrNull{
+                it.itemId==currentItemId
+            }
+            if (riskAnswer!=null){
+                bind.detailQuestionLabel.text=riskAnswer.question
+                bind.detailCategoryLabel.text=riskAnswer.category
+                bind.detailExplanationLabel.text=getExplanation(riskAnswer.question)
+            }
+        }
+    }
+    private fun getExplanation(question: String): String{
+        val riskItem= RiskLab.riskItems.firstOrNull{
+         it.questions==question
+        }
+        return riskItem?.explanations?:""
+    }
     override fun onDestroyView() {
         super.onDestroyView()
         binding= null
     }
     companion object{
-        private const val ARG_RISK_INDEX= "Risk_Index"
+        private const val ARG_ITEM_ID= "item_id"
 
-        fun newInstance(index: Int): RiskDetailFragment{
+        fun newInstance(itemId: String): RiskDetailFragment{
             return RiskDetailFragment().apply {
-                arguments = Bundle().apply{
-                    putInt(ARG_RISK_INDEX, index)
+                arguments= Bundle().apply{
+                    putString(ARG_ITEM_ID, itemId)
                 }
             }
         }
