@@ -1,4 +1,4 @@
-import com.lsagwityi.cybersafecheck.RiskDetailFragment
+package com.lsagwityi.cybersafecheck
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -6,9 +6,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.lsagwityi.cybersafecheck.R
 import com.lsagwityi.cybersafecheck.database.CyberSafeDabase
 import com.lsagwityi.cybersafecheck.database.RiskAnswerEntity
 import com.lsagwityi.cybersafecheck.database.RiskRepository
@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 class ChecklistFragment : Fragment() {
 
     private var binding: FragmentChecklistBinding? = null
+
     private val bind
         get() = checkNotNull(binding)
 
@@ -66,19 +67,14 @@ class ChecklistFragment : Fragment() {
 
             onQuestionClick = { itemId ->
 
-                val position = riskAnswers.indexOfFirst {
-                    it.itemId == itemId
+                val bundle = Bundle().apply {
+                    putString("item_id", itemId)
                 }
 
-                if (position != -1) {
-                    parentFragmentManager.beginTransaction()
-                        .replace(
-                            R.id.fragment,
-                            RiskDetailFragment.newInstance(itemId)
-                        )
-                        .addToBackStack(null)
-                        .commit()
-                }
+                findNavController().navigate(
+                    R.id.action_checklistFragment_to_riskDetailFragment,
+                    bundle
+                )
             },
 
             onFlagChanged = { itemId, isFlagged ->
@@ -175,7 +171,8 @@ class ChecklistFragment : Fragment() {
             viewType: Int
         ): RiskHolder {
 
-            val inflater = LayoutInflater.from(parent.context)
+            val inflater =
+                LayoutInflater.from(parent.context)
 
             val binding =
                 ListItemRiskBinding.inflate(

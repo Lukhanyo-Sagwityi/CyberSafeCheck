@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/checklistFragment">
+    <fragment
+        android:id="@+id/checklistFragment"
+        android:name="com.lsagwityi.cybersafecheck.ChecklistFragment"
+        android:label="Checklist"
+        tools:layout="@layout/fragment_checklist">
+        <action
+            android:id="@+id/action_checklistFragment_to_riskDetailFragment"
+            app:destination="@id/riskDetailFragment" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/riskDetailFragment"
+        android:name="com.lsagwityi.cybersafecheck.RiskDetailFragment"
+        android:label="Risk Details"
+        tools:layout="@layout/fragment_risk_detail">
+        <argument
+            android:name="item_id"
+            app:argType="string" />
+
+    </fragment>
+    <fragment
+        android:id="@+id/historyFragment"
+        android:name="com.lsagwityi.cybersafecheck.HistoryFragment"
+        android:label="History"
+        tools:layout="@layout/fragment_history"></fragment>
+</navigation>

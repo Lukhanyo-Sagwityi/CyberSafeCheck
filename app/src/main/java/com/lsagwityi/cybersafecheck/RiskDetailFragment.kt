@@ -61,15 +61,7 @@ class RiskDetailFragment: Fragment() {
         super.onDestroyView()
         binding= null
     }
-    companion object{
-        private const val ARG_ITEM_ID= "item_id"
-
-        fun newInstance(itemId: String): RiskDetailFragment{
-            return RiskDetailFragment().apply {
-                arguments= Bundle().apply{
-                    putString(ARG_ITEM_ID, itemId)
-                }
-            }
-        }
+    companion object {
+        private const val ARG_ITEM_ID = "item_id"
     }
 }
