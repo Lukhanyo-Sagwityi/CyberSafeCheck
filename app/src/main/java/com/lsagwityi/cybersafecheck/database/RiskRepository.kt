@@ -26,9 +26,36 @@ class RiskRepository(private val riskDao: RiskDao,
     )= withContext(Dispatchers.IO){
         riskDao.updateFlagged(itemId, flagged)
     }
+    suspend fun resetChecklist() =
+        withContext(Dispatchers.IO) {
+            riskDao.resetAll()
+        }
     suspend fun getAll(): List<RiskAnswerEntity> =
         withContext(Dispatchers.IO) {
             riskDao.getAll()
+        }
+    suspend fun getFlaggedCount(): Int =
+        withContext(Dispatchers.IO) {
+            riskDao.getAll().count { it.isFlagged }
+        }
+
+    suspend fun getCategoryBreakdown(): Map<String, Pair<Int, Int>> =
+        withContext(Dispatchers.IO) {
+
+            val answers = riskDao.getAll()
+
+            answers
+                .groupBy { it.category }
+                .mapValues { (_, categoryAnswers) ->
+
+                    val flagged =
+                        categoryAnswers.count { it.isFlagged }
+
+                    val total =
+                        categoryAnswers.size
+
+                    flagged to total
+                }
         }
 
     suspend fun saveAssessment(
@@ -46,4 +73,5 @@ class RiskRepository(private val riskDao: RiskDao,
     {
         assessmentDao.getAll()
     }
+
 }

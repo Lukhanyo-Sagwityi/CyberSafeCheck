@@ -12,6 +12,9 @@
         <action
             android:id="@+id/action_checklistFragment_to_riskDetailFragment"
             app:destination="@id/riskDetailFragment" />
+        <action
+            android:id="@+id/action_checklistFragment_to_historyFragment"
+            app:destination="@id/historyFragment" />
 
     </fragment>
 

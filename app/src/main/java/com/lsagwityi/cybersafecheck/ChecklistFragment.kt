@@ -1,5 +1,6 @@
 package com.lsagwityi.cybersafecheck
 
+import android.app.AlertDialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -88,10 +89,82 @@ class ChecklistFragment : Fragment() {
                 }
             }
         )
+        bind.calculateScoreButton.setOnClickListener {
+            showScoreDialog()
+        }
+        bind.resetChecklistButton.setOnClickListener {
+            showResetConfirmation()
+        }
+        bind.viewHistoryButton.setOnClickListener {
 
+            findNavController().navigate(
+                R.id.action_checklistFragment_to_historyFragment
+            )
+        }
         loadRiskAnswers()
     }
+    private fun showScoreDialog() {
 
+        viewLifecycleOwner.lifecycleScope.launch {
+
+            val answers = repository.getAll()
+
+            val total = answers.size
+
+            val flagged =
+                repository.getFlaggedCount()
+
+            val breakdownMap =
+                repository.getCategoryBreakdown()
+
+            val breakdown =
+                breakdownMap.entries
+                    .joinToString("\n") { (category, score) ->
+
+                        val flaggedInCategory = score.first
+                        val totalInCategory = score.second
+
+                        "$category: $flaggedInCategory/$totalInCategory flagged"
+                    }
+
+            ScoreDialogFragment.newInstance(
+                flagged = flagged,
+                total = total,
+                breakdown = breakdown
+            ).show(
+                parentFragmentManager,
+                "ScoreDialog"
+            )
+        }
+    }
+    private fun showResetConfirmation() {
+
+        AlertDialog.Builder(requireContext())
+            .setTitle("Reset Checklist")
+            .setMessage(
+                "Are you sure you want to clear all checklist answers?"
+            )
+            .setPositiveButton("Reset") { _, _ ->
+
+                resetChecklist()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+    private fun resetChecklist() {
+
+        viewLifecycleOwner.lifecycleScope.launch {
+
+            repository.resetChecklist()
+
+            val answers = repository.getAll()
+
+            riskAnswers.clear()
+            riskAnswers.addAll(answers)
+
+            bind.riskRecycleView.adapter?.notifyDataSetChanged()
+        }
+    }
     private fun loadRiskAnswers() {
 
         viewLifecycleOwner.lifecycleScope.launch {
