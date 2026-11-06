@@ -32,5 +32,11 @@
         android:id="@+id/historyFragment"
         android:name="com.lsagwityi.cybersafecheck.HistoryFragment"
         android:label="History"
-        tools:layout="@layout/fragment_history"></fragment>
+        tools:layout="@layout/fragment_history">
+    </fragment>
+    <fragment
+        android:id="@+id/reportFragment"
+        android:name="com.lsagwityi.cybersafecheck.ReportFragment"
+        android:label="Report Suspicious Content"
+        tools:layout="@layout/fragment_report" />
 </navigation>
