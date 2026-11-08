@@ -14,4 +14,8 @@
         android:id="@+id/reportFragment"
         android:title="Report"
         app:showAsAction="never" />
+    <item
+        android:id="@id/passwordCheckFragment"
+        android:title="Password Check"
+        app:showAsAction="never" />
 </menu>

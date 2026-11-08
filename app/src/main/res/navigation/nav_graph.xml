@@ -39,4 +39,9 @@
         android:name="com.lsagwityi.cybersafecheck.ReportFragment"
         android:label="Report Suspicious Content"
         tools:layout="@layout/fragment_report" />
+    <fragment
+        android:id="@+id/passwordCheckFragment"
+        android:name="com.lsagwityi.cybersafecheck.PasswordCheckFragment"
+        android:label="Password Check"
+        tools:layout="@layout/fragment_password_check" />
 </navigation>
