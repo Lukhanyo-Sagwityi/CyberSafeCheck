@@ -18,4 +18,8 @@
         android:id="@id/passwordCheckFragment"
         android:title="Password Check"
         app:showAsAction="never" />
+    <item
+        android:id="@id/resourcesFragment"
+        android:title="Safety Resources"
+        app:showAsAction="never" />
 </menu>
